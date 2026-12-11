@@ -5,7 +5,6 @@ from pathlib import Path
 
 FICHIER = Path("taches.json")
 
-
 def charger():
     if FICHIER.exists():
         return json.loads(FICHIER.read_text(encoding="utf-8"))
@@ -14,7 +13,7 @@ def charger():
 
 def sauvegarder(taches):
     FICHIER.write_text(json.dumps(taches, indent=2, ensure_ascii=False), encoding="utf-8")
-
+    
 
 def ajouter(texte):
     taches = charger()
@@ -26,69 +25,63 @@ def ajouter(texte):
 def lister():
     taches = charger()
     if not taches:
-          print("Aucune tâche, profitez-en !")
+        print("Aucune tâche, profitez-en !")
     for numero, tache in enumerate(taches, start=1):
         case = "x" if tache["faite"] else " "
         print(f"{numero}. [{case}] {tache['texte']}")
-        print(f"Total : {len(taches)} tâche(s)")
-        
+    print(f"Total : {len(taches)} tâche(s)")
+    
+
 def terminer(numero):
     taches = charger()
     taches[numero - 1]["faite"] = True
     sauvegarder(taches)
-    print(f"Tâche {numero} terminée.")
+    print(f"Tâche {numero} terminée.")  
     
+
+def modifier(numero, texte):
+    taches = charger()
+    taches[numero - 1]["texte"] = texte
+    sauvegarder(taches)
+    print(f"Tâche {numero} modifiée : {texte}")
+
 def supprimer(numero):
     taches = charger()
     tache = taches.pop(numero - 1)
     sauvegarder(taches)
-    print(f"Tâche supprimée : {tache['texte']}")
+    print(f"Tâche supprimée : {tache['texte']}")    
 
-<<<<<<< HEAD
-def terminer(numero):
+    
+def aide():  
+        print(">>> TODO.py - Appli de gestion de TODO")    
+        print("Usage : python todo.py <commande> [arguments]")
+        print("Commandes : ajouter <texte>, lister, terminer <numéro>, supprimer <numéro>, rechercher <mot>, modifier <numéro> <texte>, aide")
+
+def rechercher(mot):
     taches = charger()
-    taches[numero - 1]["faite"] = True
-    sauvegarder(taches)
-    print(f"Tâche {numero} terminée.")
-
-def afficher_aide():
-    print("Usage : python todo.py <commande> [arguments]")
-    print("Commandes : ajouter <texte>, lister, aide")
+    for numero, tache in enumerate(taches, start=1):
+        if mot.lower() in tache["texte"].lower():
+            print(f"{numero}. {tache['texte']}")        
 
 def main():
     if len(sys.argv) < 2:
-       print("Usage : python todo.py <commande> [arguments]")
-       print("Commandes : ajouter <texte>, lister")
-       return
-=======
-def aide():
-        print("Usage : python todo.py <commande> [arguments]")
-        print("Commandes : ajouter <texte>, lister, terminer<numero>, aide")
-
-def main():
-    if len(sys.argv) < 2:
-        print( "titre : TODO.py - Appli de gestion de TODO")
-        print("Usage : python todo.py <commande> [arguments]")
-        print("Commandes : ajouter <texte>, lister, terminer <numero>, supprimer <numero>, aide")
+        aide()
         return
->>>>>>> feature/terminer
     commande = sys.argv[1]
     if commande == "ajouter":
         ajouter(" ".join(sys.argv[2:]))
     elif commande == "lister":
         lister()
     elif commande == "terminer":
-<<<<<<< HEAD
-        terminer(int(sys.argv[2]))    
-    elif commande == "aide":
-        afficher_aide()
-=======
-        terminer(int(sys.argv[2]))   
+        terminer(int(sys.argv[2]))  
     elif commande == "supprimer":
-        supprimer(int(sys.argv[2]))    
-    elif commande== "aide":
-        aide()
->>>>>>> feature/terminer
+        supprimer(int(sys.argv[2])) 
+    elif commande == "rechercher":
+        rechercher(sys.argv[2])           
+    elif commande == "modifier":
+        modifier(int(sys.argv[2]), " ".join(sys.argv[3:]))        
+    elif commande == "aide":
+        aide()    
     else:
         print(f"Commande inconnue : {commande}")
 
